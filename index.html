@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>অনলাইন সার্ভিস রিকয়ারমেন্ট পোর্টাল | Online Service Requirement Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    textarea, input[type="text"], input[type="email"], input[type="tel"], input[type="password"], select {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="password"]:focus, select:focus {
+      outline: none;
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+    }
+    .service-card {
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .service-card:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 sm:pb-12">
+
+  <!-- Sticky Compact Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">সার্ভিস রিকয়ারমেন্ট ফর্ম • Service Brief</h1>
+        <p id="headerStepLabel" class="text-xs text-slate-500 truncate">ধাপ ১ / ৬ • সেবা নির্বাচন (Select Service)</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="progressBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          ১৬%
+        </span>
+        <button type="button" id="openResetModalBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 font-medium">
+          রিসেট / Reset
+        </button>
+      </div>
+    </div>
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progressBar" class="bg-emerald-600 h-1.5 transition-all duration-300" style="width: 16%"></div>
+    </div>
+  </header>
+
+  <!-- Step Pills (Horizontal compact indicator) -->
+  <div class="max-w-3xl w-full mx-auto px-3.5 sm:px-6 pt-3">
+    <div id="stepDots" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+  </div>
+
+  <!-- Soft Warning Banner (Non-blocking) -->
+  <div id="softWarningBanner" class="max-w-3xl w-full mx-auto px-3.5 sm:px-6 mt-2 hidden">
+    <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm flex items-start gap-2 shadow-sm">
+      <span class="font-bold text-amber-600 shrink-0">!</span>
+      <span id="softWarningText">কিছু তথ্য খালি রাখা হয়েছে, তবে আপনি চাইলে পরবর্তী ধাপে যেতে পারেন বা ফিরে এসে পূরণ করতে পারেন।</span>
+    </div>
+  </div>
+
+  <!-- Main Wizard Container -->
+  <main class="max-w-3xl w-full mx-auto px-3.5 sm:px-6 mt-3 flex-1">
+    <form id="wizardForm" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+      <div id="stepContent"></div>
+
+      <!-- Desktop Inline Navigation -->
+      <div class="hidden sm:flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100">
+        <button type="button" id="prevBtnDesktop" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          ← পূর্ববর্তী / Previous
+        </button>
+        <button type="button" id="nextBtnDesktop" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-sm transition">
+          পরবর্তী / Next →
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Mobile Sticky Bottom Navigation -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 sm:hidden">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
+      <button type="button" id="prevBtnMobile" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm active:bg-slate-100 disabled:opacity-40">
+        ← পূর্ববর্তী / Prev
+      </button>
+      <button type="button" id="nextBtnMobile" class="flex-[1.4] py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm active:bg-emerald-700 shadow-sm">
+        পরবর্তী / Next →
+      </button>
+    </div>
+  </div>
+
+  <!-- Subtle Footer with Hidden Decoder Trigger -->
+  <footer class="max-w-3xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <span>© 2026 Digital Service Portal • Secure Client Brief</span>
+    <span id="secretTrigger" class="ml-1.5 cursor-pointer select-none hover:text-slate-500">v2.4</span>
+  </footer>
+
+  <!-- Cipher Output Modal (Client View: Unreadable Cipher Text Only) -->
+  <div id="cipherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-3.5 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-emerald-700 text-white">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">রিকয়ারমেন্ট কোড তৈরি হয়েছে • Ready</h3>
+          <p class="text-xs text-emerald-100">নিচের কোডটি কপি করে বা সরাসরি WhatsApp / Email-এ পাঠান</p>
+        </div>
+        <button type="button" id="closeCipherModalBtn" class="text-white/80 hover:text-white text-2xl font-bold px-1">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-slate-50 space-y-3">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 leading-relaxed">
+          আপনার তথ্যগুলো একটি প্রজেক্ট কোডে প্রস্তুত করা হয়েছে। সরাসরি <strong>WhatsApp</strong> বা <strong>Email</strong> বাটনে ক্লিক করে পাঠিয়ে দিন অথবা <strong>কপি</strong> করে মেসেজে দিন।
+          <span class="block text-emerald-700 mt-1">Your project submission code is ready. Send directly via WhatsApp, Email, or copy and share.</span>
+        </div>
+        <div class="relative">
+          <textarea id="cipherOutput" readonly rows="6" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-mono text-slate-700 break-all select-all"></textarea>
+        </div>
+      </div>
+      <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200 bg-white space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="sendWhatsAppBtn" class="py-2.5 px-3 rounded-xl bg-green-600 text-white text-xs sm:text-sm font-semibold hover:bg-green-700 transition">
+            WhatsApp-এ পাঠান
+          </button>
+          <button type="button" id="sendEmailBtn" class="py-2.5 px-3 rounded-xl bg-sky-600 text-white text-xs sm:text-sm font-semibold hover:bg-sky-700 transition">
+            Email-এ পাঠান
+          </button>
+        </div>
+        <button type="button" id="copyCipherBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">
+          কোড কপি করুন / Copy Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Decoder Login Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">Admin Verification</h3>
+        <button type="button" id="closeAuthModalBtn" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-1">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">ডিকোডার ব্যবহার করতে আপনার ইমেইল ও পাসওয়ার্ড দিন।</p>
+      <div class="space-y-3">
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input type="email" id="authEmail" placeholder="Enter email" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="authPass" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="authPass" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <p id="authError" class="text-xs text-rose-600 hidden">ভুল ইমেইল বা পাসওয়ার্ড! আবার চেষ্টা করুন।</p>
+        <button type="button" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
+          লগইন করুন / Unlock Decoder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Decoder Panel Modal -->
+  <div id="decoderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 p-3.5 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+        <div>
+          <h3 class="text-base font-bold">Prompt Decoder (Admin)</h3>
+          <p class="text-xs text-slate-300">ক্লায়েন্টের পাঠানো কোড এখানে পেস্ট করে প্রম্পট দেখুন</p>
+        </div>
+        <button type="button" id="closeDecoderModalBtn" class="text-slate-300 hover:text-white text-2xl font-bold px-1">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3 bg-slate-50">
+        <div>
+          <label for="decoderInput" class="block text-xs font-semibold text-slate-700 mb-1">রিকয়ারমেন্ট কোড Paste করুন:</label>
+          <textarea id="decoderInput" rows="4" placeholder="[...] কোডটি এখানে পেস্ট করুন" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-mono"></textarea>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="runDecodeBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
+            ডিকোড করুন / Decode Prompt
+          </button>
+          <button type="button" id="clearDecoderBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-100">
+            Clear
+          </button>
+        </div>
+        <p id="decoderError" class="text-xs text-rose-600 hidden"></p>
+        <div>
+          <label for="decoderOutput" class="block text-xs font-semibold text-slate-700 mb-1">Decoded Prompt:</label>
+          <pre id="decoderOutput" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 bg-white p-3.5 rounded-xl border border-slate-200 min-h-[140px] max-h-[38vh] overflow-y-auto">ডিকোড করা প্রম্পট এখানে দেখা যাবে...</pre>
+        </div>
+      </div>
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 bg-white flex justify-end">
+        <button type="button" id="copyDecodedBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">
+          ডিকোড করা প্রম্পট কপি করুন / Copy Prompt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900 mb-1.5">ফর্ম রিসেট করবেন? / Reset Form?</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mb-4">সব লেখা ও নির্বাচিত অপশন মুছে যাবে। আপনি কি নিশ্চিত?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelResetBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">বাতিল / Cancel</button>
+        <button type="button" id="confirmResetBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">হ্যাঁ, মুছুন / Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-16 sm:bottom-5 right-4 left-4 sm:left-auto z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg text-center sm:text-left"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'multi_svc_req_wizard_v2';
+      const _A = 'QWERTYUIOPASDFGHJKLZXCVBNMqwertyuiopasdfghjklzxcvbnm0123456789-.';
+      const _K = [193, 74, 219, 41, 158, 99, 244, 17, 130, 86, 205, 62, 171, 28, 233, 114];
+      const _AH = 0x915973f0;
+      const _MAIL = [115,101,105,109,109,111,108,108,97,64,103,109,97,105,108,46,99,111,109].map(c => String.fromCharCode(c)).join('');
+      const _WA = [56,56,48,49,56,49,50,52,57,55,57,48,49].map(c => String.fromCharCode(c)).join('');
+
+      function _h32(str) {
+        const bytes = new TextEncoder().encode(str);
+        let h = 0x811c9dc5;
+        for (let i = 0; i < bytes.length; i++) {
+          h ^= bytes[i];
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+        return h;
+      }
+
+      function _ks(salt, idx) {
+        let s = ((salt[0] << 24) | (salt[1] << 16) | (salt[2] << 8) | salt[3]) >>> 0;
+        const k = _K[idx % _K.length];
+        s ^= (Math.imul(idx + 1, 0x9e3779b1) ^ Math.imul(k, 0x85ebca6b)) >>> 0;
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return ((s >>> 0) + k + (idx * 17)) & 0xff;
+      }
+
+      function _encBytes(bytes) {
+        let out = '';
+        for (let i = 0; i < bytes.length; i += 3) {
+          const b0 = bytes[i];
+          const has1 = i + 1 < bytes.length;
+          const has2 = i + 2 < bytes.length;
+          const b1 = has1 ? bytes[i + 1] : 0;
+          const b2 = has2 ? bytes[i + 2] : 0;
+          const n = (b0 << 16) | (b1 << 8) | b2;
+          out += _A[(n >>> 18) & 63];
+          out += _A[(n >>> 12) & 63];
+          if (has1) out += _A[(n >>> 6) & 63];
+          if (has2) out += _A[n & 63];
+        }
+        return out;
+      }
+
+      function _decBytes(str) {
+        const map = {};
+        for (let i = 0; i < _A.length; i++) map[_A[i]] = i;
+        const len = str.length;
+        if (len % 4 === 1) throw new Error('Invalid length');
+        const out = [];
+        for (let i = 0; i < len; i += 4) {
+          const c0 = map[str[i]];
+          const c1 = map[str[i + 1]];
+          const has2 = i + 2 < len;
+          const has3 = i + 3 < len;
+          const c2 = has2 ? map[str[i + 2]] : 0;
+          const c3 = has3 ? map[str[i + 3]] : 0;
+          if (c0 === undefined || c1 === undefined || c2 === undefined || c3 === undefined) {
+            throw new Error('Invalid char');
+          }
+          const n = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+          out.push((n >>> 16) & 255);
+          if (has2) out.push((n >>> 8) & 255);
+          if (has3) out.push(n & 255);
+        }
+        return new Uint8Array(out);
+      }
+
+      function _encChunk(text) {
+        const raw = new TextEncoder().encode(text);
+        let csum = 0x5a;
+        for (let i = 0; i < raw.length; i++) {
+          csum = ((csum * 31) + raw[i]) & 0xff;
+        }
+        const payload = new Uint8Array(raw.length + 1);
+        payload.set(raw, 0);
+        payload[raw.length] = csum;
+
+        const salt = new Uint8Array(4);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(salt);
+        } else {
+          for (let i = 0; i < 4; i++) salt[i] = Math.floor(Math.random() * 256);
+        }
+
+        const out = new Uint8Array(4 + payload.length);
+        out.set(salt, 0);
+        for (let i = 0; i < payload.length; i++) {
+          const k = _ks(salt, i);
+          const rot = ((payload[i] << 3) | (payload[i] >>> 5)) & 0xff;
+          out[4 + i] = rot ^ k;
+        }
+        return _encBytes(out);
+      }
+
+      function _decChunkSafe(chunkStr) {
+        if (!chunkStr) return '';
+        try {
+          const bytes = _decBytes(chunkStr);
+          if (bytes.length < 5) return chunkStr;
+          const salt = bytes.slice(0, 4);
+          const payload = new Uint8Array(bytes.length - 4);
+          for (let i = 0; i < payload.length; i++) {
+            const rot = bytes[4 + i] ^ _ks(salt, i);
+            payload[i] = ((rot >>> 3) | (rot << 5)) & 0xff;
+          }
+          const raw = payload.slice(0, payload.length - 1);
+          const expected = payload[payload.length - 1];
+          let csum = 0x5a;
+          for (let i = 0; i < raw.length; i++) {
+            csum = ((csum * 31) + raw[i]) & 0xff;
+          }
+          if (csum !== expected) return chunkStr;
+          return new TextDecoder('utf-8', { fatal: true }).decode(raw);
+        } catch (e) {
+          return chunkStr;
+        }
+      }
+
+      function encryptPrompt(plainText) {
+        const lines = plainText.split('\n');
+        const encodedLines = lines.map(line => {
+          if (!line) return '';
+          const parts = [];
+          for (let i = 0; i < line.length; i += 24) {
+            parts.push(_encChunk(line.slice(i, i + 24)));
+          }
+          return parts.join(',');
+        });
+        return '[' + encodedLines.join(':') + ']';
+      }
+
+      function decryptPrompt(cipherText) {
+        let clean = cipherText.trim().replace(/\s+/g, '');
+        if (!clean) throw new Error('কোডটি খালি রয়েছে।');
+        if (clean.startsWith('[')) clean = clean.slice(1);
+        if (clean.endsWith(']')) clean = clean.slice(0, -1);
+        const lines = clean.split(':');
+        return lines.map(line => {
+          if (!line) return '';
+          return line.split(',').map(part => _decChunkSafe(part)).join('');
+        }).join('\n');
+      }
+
+      // Service Definitions (Tailored Steps & Fields per Service)
+      const SERVICES = [
+        {
+          id: 'ecommerce',
+          icon: '🛒',
+          title: 'ই-কমার্স ওয়েবসাইট',
+          sub: 'E-commerce Store',
+          desc: 'অনলাইন শপ, Cash on Delivery, bKash Bangla QR, কুরিয়ার API'
+        },
+        {
+          id: 'business',
+          icon: '🏢',
+          title: 'বিজনেস / পোর্টফোলিও',
+          sub: 'Business & Portfolio',
+          desc: 'কোম্পানি প্রোফাইল, এজেন্সি, ব্যক্তিগত ব্র্যান্ড ওয়েবসাইট'
+        },
+        {
+          id: 'mobile_app',
+          icon: '📱',
+          title: 'মোবাইল অ্যাপ',
+          sub: 'Android / iOS App',
+          desc: 'নেটিভ বা ক্রস-প্ল্যাটফর্ম মোবাইল অ্যাপ ও প্লে-স্টোর সেটআপ'
+        },
+        {
+          id: 'landing',
+          icon: '🚀',
+          title: 'ল্যান্ডিং পেজ / ফানেল',
+          sub: 'Landing Page / Funnel',
+          desc: 'সিঙ্গেল প্রোডাক্ট বা অফার পেজ, হাই কনভার্শন অর্ডার ফর্ম'
+        },
+        {
+          id: 'webapp',
+          icon: '⚙️',
+          title: 'কাস্টম সফটওয়্যার / Web App',
+          sub: 'POS / SaaS / Booking',
+          desc: 'ইনভেন্টরি, POS, বুকিং, স্কুল/হাসপাতাল বা কাস্টম ড্যাশবোর্ড'
+        },
+        {
+          id: 'marketing',
+          icon: '📈',
+          title: 'ডিজিটাল মার্কেটিং ও SEO',
+          sub: 'Ads, Pixel & SEO',
+          desc: 'Meta Ads, Google Ads, Pixel/CAPI সেটআপ ও র‍্যাঙ্কিং'
+        }
+      ];
+
+      // State
+      let state = {
+        currentStep: 0,
+        serviceId: 'ecommerce',
+        values: {}
+      };
+
+      const stepContent = document.getElementById('stepContent');
+      const stepDots = document.getElementById('stepDots');
+      const progressBar = document.getElementById('progressBar');
+      const progressBadge = document.getElementById('progressBadge');
+      const headerStepLabel = document.getElementById('headerStepLabel');
+      const softWarningBanner = document.getElementById('softWarningBanner');
+      const softWarningText = document.getElementById('softWarningText');
+      const prevBtnDesktop = document.getElementById('prevBtnDesktop');
+      const nextBtnDesktop = document.getElementById('nextBtnDesktop');
+      const prevBtnMobile = document.getElementById('prevBtnMobile');
+      const nextBtnMobile = document.getElementById('nextBtnMobile');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function toBn(num) {
+        const m = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        return String(num).replace(/\d/g, d => m[d]);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.currentStep = typeof parsed.currentStep === 'number' ? parsed.currentStep : 0;
+            state.serviceId = parsed.serviceId || 'ecommerce';
+            state.values = parsed.values || {};
+          }
+        } catch (e) {}
+      }
+
+      function getStepsForService(svcId) {
+        const svc = SERVICES.find(s => s.id === svcId) || SERVICES[0];
+        const commonStep0 = {
+          title: 'সেবা নির্বাচন / Select Service',
+          short: '১. সেবা',
+          requiredKeys: ['serviceSelected']
+        };
+        const commonStep1 = {
+          title: 'ক্লায়েন্ট ও ব্যবসার পরিচিতি / Client & Business Info',
+          short: '২. পরিচিতি',
+          requiredKeys: ['clientName', 'phone']
+        };
+
+        if (svcId === 'ecommerce' || svcId === 'landing') {
+          return [
+            commonStep0,
+            commonStep1,
+            { title: 'প্রোডাক্ট ও ডিজাইন / Product & Design', short: '৩. প্রোডাক্ট', requiredKeys: ['designDetails'] },
+            { title: 'পেমেন্ট (COD ও bKash Bangla QR) / Payment', short: '৪. পেমেন্ট', requiredKeys: ['codDetails', 'bkashDetails'] },
+            { title: 'ডেলিভারি ও ফিচার / Delivery & Features', short: '৫. ডেলিভারি', requiredKeys: ['insideDhakaCharge'] },
+            { title: 'বাজেট ও সাবমিট / Budget & Submit', short: '৬. সাবমিট', requiredKeys: ['budget'] }
+          ];
+        }
+        if (svcId === 'mobile_app') {
+          return [
+            commonStep0,
+            commonStep1,
+            { title: 'অ্যাপ প্ল্যাটফর্ম ও লগইন / Platform & Auth', short: '৩. প্ল্যাটফর্ম', requiredKeys: ['appDetails'] },
+            { title: 'ডিজাইন ও পেমেন্ট / UI & Payment', short: '৪. পেমেন্ট', requiredKeys: ['designDetails'] },
+            { title: 'অ্যাপ ফিচার ও API / Features & API', short: '৫. ফিচার', requiredKeys: ['featureDetails'] },
+            { title: 'বাজেট ও সাবমিট / Budget & Submit', short: '৬. সাবমিট', requiredKeys: ['budget'] }
+          ];
+        }
+        if (svcId === 'webapp') {
+          return [
+            commonStep0,
+            commonStep1,
+            { title: 'সফটওয়্যার ধরন ও ইউজার রোল / System & Roles', short: '৩. সিস্টেম', requiredKeys: ['webappDetails'] },
+            { title: 'ডিজাইন ও পেমেন্ট / UI & Payment', short: '৪. পেমেন্ট', requiredKeys: ['designDetails'] },
+            { title: 'রিপোর্ট ও ইন্টিগ্রেশন / Reports & API', short: '৫. ফিচার', requiredKeys: ['featureDetails'] },
+            { title: 'বাজেট ও সাবমিট / Budget & Submit', short: '৬. সাবমিট', requiredKeys: ['budget'] }
+          ];
+        }
+        if (svcId === 'marketing') {
+          return [
+            commonStep0,
+            commonStep1,
+            { title: 'মার্কেটিং প্ল্যাটফর্ম ও লক্ষ্য / Ads & Goals', short: '৩. ক্যাম্পেইন', requiredKeys: ['marketingDetails'] },
+            { title: 'টার্গেট অডিয়েন্স ও ট্র্যাকিং / Audience & Pixel', short: '৪. ট্র্যাকিং', requiredKeys: ['audienceDetails'] },
+            { title: 'বাজেট ও সাবমিট / Budget & Submit', short: '৫. সাবমিট', requiredKeys: ['budget'] }
+          ];
+        }
+        // business / portfolio
+        return [
+          commonStep0,
+          commonStep1,
+          { title: 'পেজ ও কনটেন্ট / Pages & Content', short: '৩. পেজ', requiredKeys: ['businessPageDetails'] },
+          { title: 'ডিজাইন ও ব্র্যান্ডিং / Design & Branding', short: '৪. ডিজাইন', requiredKeys: ['designDetails'] },
+          { title: 'বাজেট ও সাবমিট / Budget & Submit', short: '৫. সাবমিট', requiredKeys: ['budget'] }
+        ];
+      }
+
+      // Field Helpers
+      function v(key) {
+        return state.values[key] || '';
+      }
+      function arr(key) {
+        return Array.isArray(state.values[key]) ? state.values[key] : [];
+      }
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fieldInput(key, label, placeholder, help, type = 'text') {
+        return `
+          <div>
+            <label for="f_${key}" class="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">${label}</label>
+            ${help ? `<p class="text-[11px] sm:text-xs text-slate-500 mb-1.5">${help}</p>` : ''}
+            <input type="${type}" id="f_${key}" data-key="${key}" value="${esc(v(key))}" placeholder="${esc(placeholder)}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white" />
+          </div>
+        `;
+      }
+
+      function fieldTextarea(key, label, placeholder, help, rows = 3) {
+        return `
+          <div>
+            <label for="f_${key}" class="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">${label}</label>
+            ${help ? `<p class="text-[11px] sm:text-xs text-slate-500 mb-1.5">${help}</p>` : ''}
+            <textarea id="f_${key}" data-key="${key}" rows="${rows}" placeholder="${esc(placeholder)}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">${esc(v(key))}</textarea>
+          </div>
+        `;
+      }
+
+      function fieldCheckboxes(key, label, options, cols = 1) {
+        const selected = arr(key);
+        const gridCls = cols === 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-2';
+        return `
+          <div>
+            <span class="block text-xs sm:text-sm font-semibold text-slate-800 mb-2">${label}</span>
+            <div class="${gridCls}">
+              ${options.map(opt => `
+                <label class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer hover:bg-slate-100">
+                  <input type="checkbox" data-key="${key}" value="${esc(opt)}" ${selected.includes(opt) ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function fieldRadios(key, label, options) {
+        const current = v(key);
+        return `
+          <div>
+            <span class="block text-xs sm:text-sm font-semibold text-slate-800 mb-2">${label}</span>
+            <div class="space-y-2">
+              ${options.map(opt => `
+                <label class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer hover:bg-slate-100">
+                  <input type="radio" name="r_${key}" data-key="${key}" value="${esc(opt)}" ${current === opt ? 'checked' : ''} class="mt-0.5 w-4 h-4 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStepBody() {
+        const steps = getStepsForService(state.serviceId);
+        const step = state.currentStep;
+        const svc = state.serviceId;
+
+        // Step 0: Service Selection
+        if (step === 0) {
+          return `
+            <div class="mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">আপনি কোন সেবাটি নিতে চান? / Select a Service</h2>
+              <p class="text-xs text-slate-500 mt-0.5">সার্ভিস নির্বাচন করলে পরবর্তী ধাপগুলো সেই অনুযায়ী সাজানো হবে।</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+              ${SERVICES.map(s => {
+                const active = state.serviceId === s.id;
+                return `
+                  <button type="button" data-service="${s.id}" class="service-card text-left p-3.5 rounded-2xl border-2 ${active ? 'border-emerald-600 bg-emerald-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                    <div class="flex items-start gap-3">
+                      <span class="text-2xl leading-none shrink-0 mt-0.5">${s.icon}</span>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-sm font-bold text-slate-900">${s.title}</span>
+                        </div>
+                        <span class="block text-[11px] font-semibold text-emerald-700">${s.sub}</span>
+                        <p class="text-xs text-slate-500 mt-1 leading-snug">${s.desc}</p>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        // Step 1: Common Client & Business Info
+        if (step === 1) {
+          return `
+            <div class="mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">ক্লায়েন্ট ও ব্যবসার পরিচিতি • Client Info</h2>
+              <p class="text-xs text-slate-500 mt-0.5">আপনার যোগাযোগের তথ্য ও ব্যবসা সম্পর্কে সংক্ষিপ্ত ধারণা দিন।</p>
+            </div>
+            <div class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${fieldInput('clientName', 'আপনার পূর্ণ নাম / Full Name', 'যেমন: মোঃ রাফি আহমেদ / Rafi Ahmed', 'আপনার নাম লিখুন')}
+                ${fieldInput('businessName', 'প্রতিষ্ঠান বা ব্র্যান্ডের নাম / Brand Name', 'যেমন: ঢাকা ফ্যাশন / Dhaka Fashion', 'প্রজেক্ট বা পেজের নাম')}
+                ${fieldInput('phone', 'মোবাইল নম্বর (WhatsApp) / Phone Number', '017XXXXXXXX', 'যোগাযোগের জন্য সচল নম্বর', 'tel')}
+                ${fieldInput('email', 'ইমেইল / Email Address', 'example@gmail.com', 'যদি থাকে (ঐচ্ছিক)', 'email')}
+              </div>
+              ${(svc !== 'mobile_app' && svc !== 'marketing') ? fieldInput('domainStatus', 'ডোমেইন ও হোস্টিং / Domain & Hosting', 'যেমন: example.com কেনা আছে / নতুন কিনতে হবে', 'ডোমেইন থাকলে নাম লিখুন, না থাকলে পছন্দের নাম লিখুন') : ''}
+              ${fieldTextarea('businessDetails', 'ব্যবসা বা প্রজেক্ট সম্পর্কে বিস্তারিত (প্যারা) / Business Details', 'আপনি কী ধরনের পণ্য বা সেবা দেন এবং আপনার মূল লক্ষ্য কী—বিস্তারিত লিখুন...', 'বাংলা, ইংরেজি বা বাংলিশ যেকোনোভাবে লিখতে পারেন', 3)}
+            </div>
+          `;
+        }
+
+        // Last Step (Budget & Submit)
+        if (step === steps.length - 1) {
+          return `
+            <div class="mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">বাজেট, সময়সীমা ও সাবমিট • Budget & Submit</h2>
+              <p class="text-xs text-slate-500 mt-0.5">আপনার বাজেট ও ডেলিভারি সময় জানিয়ে ফর্মটি সম্পন্ন করুন।</p>
+            </div>
+            <div class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${fieldInput('budget', 'আনুমানিক বাজেট / Estimated Budget', 'যেমন: ১৫,০০০ - ২৫,০০০ টাকা / $200', 'আপনার নির্ধারিত বাজেট লিখুন')}
+                ${fieldInput('deadline', 'কবে নাগাদ ডেলিভারি চান / Target Deadline', 'যেমন: ২ সপ্তাহ / ১৫ দিন', 'প্রজেক্ট লাইভ করার সম্ভাব্য সময়')}
+              </div>
+              ${(svc === 'ecommerce' || svc === 'landing') ? fieldRadios('assetResponsibility', 'প্রোডাক্ট ও ছবি আপলোড / Product & Image Upload', [
+                'ক্লায়েন্ট নিজেই প্রোডাক্ট ও ছবি আপলোড করবে (Client uploads)',
+                'ডেভেলপার কিছু স্যাম্পল প্রোডাক্ট (১০-২০টি) আপলোড করে দেবে, বাকিটা ক্লায়েন্ট করবে',
+                'সব প্রোডাক্ট ও ছবি ডেভেলপারকেই আপলোড করতে হবে (Full upload by Developer)'
+              ]) : (svc === 'marketing' ? fieldRadios('assetResponsibility', 'বিজ্ঞাপনের ছবি/ভিডিও ও কনটেন্ট / Ad Creatives & Content', [
+                'ক্লায়েন্ট নিজেই ছবি ও ভিডিও দেবে (Client provides creatives)',
+                'মার্কেটিং টিম/ডেভেলপারকে ডিজাইন ও কপি তৈরি করতে হবে (Agency creates creatives)'
+              ]) : fieldRadios('assetResponsibility', 'ডাটা, কনটেন্ট ও ছবি সরবরাহ / Content & Assets', [
+                'ক্লায়েন্ট নিজেই লেখা ও ছবি দেবে (Client provides content)',
+                'ডেভেলপারকে স্যাম্পল কনটেন্ট ও সেটআপ করে দিতে হবে (Developer sets up content)'
+              ]))}
+              ${fieldTextarea('extraNotes', 'অতিরিক্ত কোনো কথা বা বিশেষ শর্ত (প্যারা) / Extra Notes', 'প্রজেক্ট নিয়ে আপনার আর কোনো বিশেষ অনুরোধ বা প্রশ্ন থাকলে বিস্তারিত লিখুন...', '', 3)}
+            </div>
+          `;
+        }
+
+        // Service-Specific Middle Steps
+        if (svc === 'ecommerce' || svc === 'landing') {
+          if (step === 2) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">প্রোডাক্ট ও ডিজাইন • Product & Design</h2>
+                <p class="text-xs text-slate-500 mt-0.5">পণ্য, ভাষা ও ওয়েবসাইটের লুক সম্পর্কে জানান।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldRadios('siteLanguage', 'ওয়েবসাইটের ভাষা / Website Language', [
+                  'শুধু বাংলা (Bangla Only)',
+                  'শুধু ইংরেজি (English Only)',
+                  'বাংলা ও ইংরেজি উভয়ই (Bilingual)'
+                ])}
+                ${fieldInput('productCount', 'প্রোডাক্ট ও ক্যাটাগরি সংখ্যা / Product & Category Count', 'যেমন: ৫০টি প্রোডাক্ট, ৬টি ক্যাটাগরি', 'শুরুতে আনুমানিক কতগুলো পণ্য থাকবে')}
+                ${fieldCheckboxes('productOptions', 'প্রোডাক্ট ভেরিয়েশন / Product Variations', [
+                  'সাইজ / Size (S, M, L, XL)',
+                  'কালার / Color Options',
+                  'ওজন বা পরিমাণ / Weight (gm, kg)',
+                  'অটো স্টক ও SKU / Auto Stock & SKU'
+                ], 2)}
+                ${fieldTextarea('designDetails', 'ডিজাইন ও প্রোডাক্ট নিয়ে বিস্তারিত (প্যারা) / Design & Product Details', 'হোমপেজ, ব্যানার, রেফারেন্স সাইট লিংক বা প্রোডাক্টের বিবরণ কেমন হবে তা বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+          if (step === 3) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">পেমেন্ট সিস্টেম • Payment Setup</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Cash on Delivery (COD) ও bKash Bangla QR সংক্রান্ত তথ্য দিন।</p>
+              </div>
+              <div class="space-y-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  ${fieldCheckboxes('codOptions', 'ক্যাশ অন ডেলিভারি / Cash on Delivery (COD)', [
+                    'সারা বাংলাদেশে COD চালু থাকবে (All Bangladesh COD)',
+                    'শুধুমাত্র নির্দিষ্ট জেলায় COD (Specific Districts Only)',
+                    'অর্ডার কনফার্মে অগ্রিম ডেলিভারি চার্জ (Advance Delivery Charge)'
+                  ])}
+                  ${fieldTextarea('codDetails', 'COD বিস্তারিত নিয়ম (প্যারা) / COD Rules Details', 'যেমন: ঢাকার বাইরে ১০০ টাকা অগ্রিম ডেলিভারি চার্জ নেওয়া হবে নাকি পুরো টাকা হাতে পেয়ে নেওয়া হবে...', '', 2)}
+                </div>
+                <div class="p-3.5 rounded-xl bg-pink-50/60 border border-pink-200 space-y-3">
+                  ${fieldCheckboxes('bkashOptions', 'বিকাশ বাংলা কিউআর / bKash Bangla QR & Gateways', [
+                    'পার্সোনাল রিটেইল / মার্চেন্ট bKash Bangla QR (QR স্ক্যান + TrxID সাবমিট)',
+                    'অটোমেটিক bKash Merchant API ইন্টিগ্রেশন',
+                    'নগদ / রকেট / SSLCommerz / কার্ড (Nagad, Rocket, Cards)'
+                  ])}
+                  ${fieldTextarea('bkashDetails', 'bKash Bangla QR বিস্তারিত (প্যারা) / bKash QR Instructions', 'আপনার পার্সোনাল নাকি মার্চেন্ট QR ব্যবহার করবেন এবং চেকআউটে কাস্টমারকে কী লেখা দেখাবে...', '', 2)}
+                </div>
+              </div>
+            `;
+          }
+          if (step === 4) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">ডেলিভারি ও ফিচার • Delivery & Features</h2>
+                <p class="text-xs text-slate-500 mt-0.5">ডেলিভারি চার্জ, কুরিয়ার ও মার্কেটিং টুল নির্বাচন করুন।</p>
+              </div>
+              <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  ${fieldInput('insideDhakaCharge', 'ঢাকার ভেতরে চার্জ / Inside Dhaka', 'যেমন: ৬০ টাকা / 60 BDT', '')}
+                  ${fieldInput('outsideDhakaCharge', 'ঢাকার বাইরে চার্জ / Outside Dhaka', 'যেমন: ১২০ টাকা / 120 BDT', '')}
+                </div>
+                ${fieldCheckboxes('courierOptions', 'কুরিয়ার ইন্টিগ্রেশন / Courier API', [
+                  'Steadfast Courier',
+                  'Pathao Courier',
+                  'RedX / Paperfly',
+                  'ম্যানুয়াল ডেলিভারি (Manual)'
+                ], 2)}
+                ${fieldCheckboxes('features', 'প্রয়োজনীয় ফিচার / Required Features', [
+                  'Guest Checkout (লগইন ছাড়াই অর্ডার)',
+                  'কুপন কোড / Coupon & Discount',
+                  'অর্ডার ট্র্যাকিং / Order Tracking',
+                  'অটো PDF ইনভয়েস / PDF Invoice',
+                  'WhatsApp / Messenger চ্যাট',
+                  'Facebook Pixel ও CAPI / SEO'
+                ], 2)}
+                ${fieldTextarea('deliveryDetails', 'ডেলিভারি ও ফিচার বিস্তারিত (প্যারা) / Delivery & Feature Notes', 'ফ্রি ডেলিভারি শর্ত বা বিশেষ কোনো ফিচার চাইলে বিস্তারিত লিখুন...', '', 2)}
+              </div>
+            `;
+          }
+        }
+
+        if (svc === 'mobile_app') {
+          if (step === 2) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">অ্যাপ প্ল্যাটফর্ম ও লগইন • Platform & Auth</h2>
+                <p class="text-xs text-slate-500 mt-0.5">অ্যাপটি কোন ডিভাইসে চলবে এবং ইউজার কীভাবে লগইন করবে।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('appPlatforms', 'প্ল্যাটফর্ম / Target Platforms', [
+                  'Android App (Google Play Store)',
+                  'iOS App (Apple App Store)',
+                  'Admin Web Panel (অ্যাডমিন ড্যাশবোর্ড)'
+                ])}
+                ${fieldCheckboxes('appAuth', 'লগইন সিস্টেম / Login Methods', [
+                  'মোবাইল নম্বর OTP লগইন (Phone OTP)',
+                  'Google / Social Login',
+                  'ইমেইল ও পাসওয়ার্ড (Email & Password)'
+                ])}
+                ${fieldTextarea('appDetails', 'অ্যাপের মূল কাজ বিস্তারিত (প্যারা) / Core App Workflow', 'অ্যাপটি ওপেন করার পর ইউজার কী কী করতে পারবে তা ধাপে ধাপে বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+          if (step === 3) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">ডিজাইন ও পেমেন্ট • UI & Payment</h2>
+                <p class="text-xs text-slate-500 mt-0.5">অ্যাপের ডিজাইন, COD ও bKash Bangla QR অপশন।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldInput('referenceApps', 'রেফারেন্স অ্যাপ বা ডিজাইন / Reference Apps', 'যেমন: Pathao, Chaldal বা Figma লিংক', 'কোনো অ্যাপের ডিজাইন পছন্দ থাকলে নাম লিখুন')}
+                ${fieldCheckboxes('appPayments', 'পেমেন্ট অপশন / In-App Payment', [
+                  'Cash on Delivery (COD)',
+                  'bKash Bangla QR / bKash API',
+                  'Nagad / SSLCommerz / Card'
+                ])}
+                ${fieldTextarea('designDetails', 'অ্যাপ UI ও পেমেন্ট বিস্তারিত (প্যারা) / UI & Payment Details', 'কালার থিম, বাংলা/ইংরেজি ভাষা এবং পেমেন্ট নিয়ম বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+          if (step === 4) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">অ্যাপ ফিচার ও API • Features & API</h2>
+                <p class="text-xs text-slate-500 mt-0.5">নোটিফিকেশন, ম্যাপ ও অন্যান্য সুবিধা।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('appFeatures', 'অতিরিক্ত ফিচার / Extra Features', [
+                  'Push Notification (পুশ নোটিফিকেশন)',
+                  'Google Maps / Live Tracking',
+                  'In-App Chat / WhatsApp Support',
+                  'Offline Mode Support'
+                ], 2)}
+                ${fieldTextarea('featureDetails', 'ফিচার ও সার্ভার নিয়ে বিস্তারিত (প্যারা) / Technical Details', 'অ্যাপের বিশেষ কোনো ফিচার বা আগের ওয়েবসাইটের সাথে কানেক্ট করতে চাইলে লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+        }
+
+        if (svc === 'webapp') {
+          if (step === 2) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">সফটওয়্যার ধরন ও রোল • System & Roles</h2>
+                <p class="text-xs text-slate-500 mt-0.5">কোন ধরনের ওয়েব অ্যাপ বা সফটওয়্যার তৈরি করতে চান।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('webappTypes', 'সফটওয়্যারের ধরন / Software Type', [
+                  'POS ও ইনভেন্টরি ম্যানেজমেন্ট (POS & Inventory)',
+                  'বুকিং / অ্যাপয়েন্টমেন্ট সিস্টেম (Booking System)',
+                  'CRM / অফিস ম্যানেজমেন্ট (CRM / ERP)',
+                  'কাস্টম SaaS / ড্যাশবোর্ড (Custom SaaS)'
+                ], 2)}
+                ${fieldInput('userRoles', 'ইউজার রোল / User Roles', 'যেমন: Admin, Manager, Staff, Customer', 'সফটওয়্যারে কত ধরনের অ্যাকাউন্ট থাকবে')}
+                ${fieldTextarea('webappDetails', 'সফটওয়্যারের কাজের ধাপ বিস্তারিত (প্যারা) / System Workflow', 'সফটওয়্যারটি কীভাবে কাজ করবে, কী কী এন্ট্রি ও হিসাব রাখবে তা বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+          if (step === 3) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">ডিজাইন ও পেমেন্ট • UI & Payment</h2>
+                <p class="text-xs text-slate-500 mt-0.5">ইন্টারফেস ও বিলিং/পেমেন্ট সিস্টেম।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('webappPayments', 'বিলিং ও পেমেন্ট মডিউল / Billing & Payment', [
+                  'ইনভয়েস ও ক্যাশ বিলিং (Invoice & Cash Billing)',
+                  'bKash Bangla QR / Merchant API',
+                  'সাবস্ক্রিপশন বা মাসিক বিলিং (Subscription)',
+                  'অনলাইন পেমেন্ট লাগবে না (No Online Payment Needed)'
+                ])}
+                ${fieldTextarea('designDetails', 'ডিজাইন ও ড্যাশবোর্ড বিস্তারিত (প্যারা) / UI & Dashboard Notes', 'ড্যাশবোর্ডের লুক, বাংলা/ইংরেজি ভাষা এবং পেমেন্ট সংক্রান্ত বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+          if (step === 4) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">রিপোর্ট ও ইন্টিগ্রেশন • Reports & API</h2>
+                <p class="text-xs text-slate-500 mt-0.5">রিপোর্ট ডাউনলোড ও অটোমেশন।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('webappFeatures', 'রিপোর্ট ও টুলস / Reports & Tools', [
+                  'PDF ইনভয়েস ও থার্মাল প্রিন্ট (Thermal POS Print)',
+                  'Excel / CSV এক্সপোর্ট (Export Data)',
+                  'SMS / Email অটো অ্যালার্ট',
+                  'ক্লাউড ব্যাকআপ (Daily Backup)'
+                ], 2)}
+                ${fieldTextarea('featureDetails', 'রিপোর্ট ও API নিয়ে বিস্তারিত (প্যারা) / Report & API Details', 'কোন ধরনের রিপোর্ট বা থার্ড-পার্টি API ইন্টিগ্রেশন লাগবে তা লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+        }
+
+        if (svc === 'marketing') {
+          if (step === 2) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">ক্যাম্পেইন ও লক্ষ্য • Ads & Goals</h2>
+                <p class="text-xs text-slate-500 mt-0.5">কোন প্ল্যাটফর্মে মার্কেটিং বা SEO করতে চান।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('marketingPlatforms', 'প্ল্যাটফর্ম নির্বাচন / Platforms', [
+                  'Facebook & Instagram Ads (Meta Ads)',
+                  'Google Search & YouTube Ads',
+                  'TikTok Ads',
+                  'Website SEO (Google Ranking)'
+                ], 2)}
+                ${fieldInput('currentLinks', 'বর্তমান পেজ বা ওয়েবসাইট লিংক / Page or Site URL', 'https://...', 'যে পেজ বা সাইটে মার্কেটিং হবে তার লিংক')}
+                ${fieldTextarea('marketingDetails', 'মার্কেটিং লক্ষ্য বিস্তারিত (প্যারা) / Campaign Goals', 'আপনি কি সেলস/অর্ডার বাড়াতে চান, নাকি মেসেজ বা ব্র্যান্ডিং বাড়াতে চান—বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+          if (step === 3) {
+            return `
+              <div class="mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">অডিয়েন্স ও ট্র্যাকিং • Audience & Pixel</h2>
+                <p class="text-xs text-slate-500 mt-0.5">কাস্টমার লোকেশন এবং Pixel/Analytics সেটআপ।</p>
+              </div>
+              <div class="space-y-3.5">
+                ${fieldCheckboxes('trackingTools', 'ট্র্যাকিং সেটআপ / Tracking & Analytics', [
+                  'Facebook Pixel & Conversion API (CAPI)',
+                  'Google Analytics (GA4) & Tag Manager',
+                  'বয়স, লিঙ্গ ও এলাকা ভিত্তিক অডিয়েন্স রিসার্চ'
+                ])}
+                ${fieldTextarea('audienceDetails', 'টার্গেট অডিয়েন্স বিস্তারিত (প্যারা) / Target Audience', 'আপনার কাস্টমার কারা (বয়স, শহর, পেশা বা আগ্রহ) এবং দৈনিক/মাসিক অ্যাড বাজেট কেমন—বিস্তারিত লিখুন...', '', 3)}
+              </div>
+            `;
+          }
+        }
+
+        // Business / Portfolio middle steps (step 2 & 3)
+        if (step === 2) {
+          return `
+            <div class="mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">পেজ ও কনটেন্ট • Pages & Content</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ওয়েবসাইটে কী কী পেজ ও তথ্য থাকবে।</p>
+            </div>
+            <div class="space-y-3.5">
+              ${fieldCheckboxes('businessPages', 'প্রয়োজনীয় পেজ / Required Pages', [
+                'Home (হোমপেজ)',
+                'About Us (আমাদের সম্পর্কে)',
+                'Services / Portfolio (সেবা ও কাজের নমুনা)',
+                'Blog / News (ব্লগ)',
+                'Contact Form & Google Map'
+              ], 2)}
+              ${fieldTextarea('businessPageDetails', 'পেজ ও কনটেন্ট নিয়ে বিস্তারিত (প্যারা) / Page Content Details', 'ওয়েবসাইটে কী কী সেকশন ও লেখা থাকবে, এবং WhatsApp বা বুকিং ফর্ম লাগবে কিনা লিখুন...', '', 3)}
+            </div>
+          `;
+        }
+        return `
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">ডিজাইন ও ব্র্যান্ডিং • Design & Branding</h2>
+            <p class="text-xs text-slate-500 mt-0.5">ভাষা, লোগো ও পছন্দের ডিজাইন।</p>
+          </div>
+          <div class="space-y-3.5">
+            ${fieldRadios('siteLanguage', 'ওয়েবসাইটের ভাষা / Website Language', [
+              'শুধু বাংলা (Bangla Only)',
+              'শুধু ইংরেজি (English Only)',
+              'বাংলা ও ইংরেজি উভয়ই (Bilingual)'
+            ])}
+            ${fieldInput('referenceSites', 'রেফারেন্স ওয়েবসাইট ও কালার / Reference Sites & Color', 'https://example.com | নীল ও সাদা', 'পছন্দের কোনো সাইটের লিংক থাকলে দিন')}
+            ${fieldTextarea('designDetails', 'ডিজাইন নিয়ে বিস্তারিত (প্যারা) / Design Preferences', 'লোগো আছে কিনা এবং সাইটটি দেখতে কেমন হবে তা আপনার মতো করে লিখুন...', '', 3)}
+          </div>
+        `;
+      }
+
+      function renderStepUI() {
+        const steps = getStepsForService(state.serviceId);
+        if (state.currentStep >= steps.length) state.currentStep = steps.length - 1;
+        if (state.currentStep < 0) state.currentStep = 0;
+
+        const total = steps.length;
+        const cur = state.currentStep;
+        const pct = Math.round(((cur + 1) / total) * 100);
+
+        progressBar.style.width = pct + '%';
+        progressBadge.textContent = toBn(pct) + '%';
+        headerStepLabel.textContent = 'ধাপ ' + toBn(cur + 1) + ' / ' + toBn(total) + ' • ' + steps[cur].title;
+
+        // Render Step Dots
+        stepDots.innerHTML = steps.map((s, idx) => {
+          const isCur = idx === cur;
+          const isDone = idx < cur;
+          const cls = isCur
+            ? 'bg-emerald-600 text-white border-emerald-600'
+            : (isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-white text-slate-500 border-slate-200');
+          return `<button type="button" data-goto="${idx}" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${cls} transition">${s.short}</button>`;
+        }).join('');
+
+        // Render Current Step Form
+        stepContent.innerHTML = renderStepBody();
+
+        // Update Prev/Next Buttons
+        const isFirst = cur === 0;
+        const isLast = cur === total - 1;
+        prevBtnDesktop.disabled = isFirst;
+        prevBtnMobile.disabled = isFirst;
+
+        const nextLabel = isLast ? 'সাবমিট ও কোড তৈরি করুন ✓' : 'পরবর্তী / Next →';
+        nextBtnDesktop.textContent = nextLabel;
+        nextBtnMobile.textContent = isLast ? 'সাবমিট করুন ✓' : 'পরবর্তী / Next →';
+
+        softWarningBanner.classList.add('hidden');
+      }
+
+      function checkCurrentStepWarning() {
+        const steps = getStepsForService(state.serviceId);
+        const curStep = steps[state.currentStep];
+        if (!curStep || !curStep.requiredKeys) return false;
+        if (state.currentStep === 0) return !state.serviceId;
+        const missing = curStep.requiredKeys.some(k => {
+          const val = state.values[k];
+          if (Array.isArray(val)) return val.length === 0;
+          return !val || String(val).trim() === '';
+        });
+        return missing;
+      }
+
+      function buildFullPrompt() {
+        const svcObj = SERVICES.find(s => s.id === state.serviceId) || SERVICES[0];
+        const g = (k) => (state.values[k] && String(state.values[k]).trim()) ? String(state.values[k]).trim() : 'উল্লেখ করা হয়নি';
+        const ga = (k) => (Array.isArray(state.values[k]) && state.values[k].length) ? state.values[k].join(', ') : 'উল্লেখ করা হয়নি';
+
+        const lines = [
+          'নিচের ক্লায়েন্ট রিকয়ারমেন্ট অনুযায়ী একটি পূর্ণাঙ্গ, আধুনিক ও মোবাইল-রেসপন্সিভ প্রজেক্ট তৈরি করো:',
+          '',
+          '【নির্বাচিত সার্ভিস / Selected Service】',
+          '- সার্ভিস: ' + svcObj.title + ' (' + svcObj.sub + ')',
+          '',
+          '【১. ক্লায়েন্ট ও ব্যবসার পরিচিতি】',
+          '- নাম: ' + g('clientName'),
+          '- প্রতিষ্ঠান/ব্র্যান্ড: ' + g('businessName'),
+          '- মোবাইল (WhatsApp): ' + g('phone') + ' | Email: ' + g('email'),
+          ...((state.serviceId !== 'mobile_app' && state.serviceId !== 'marketing') ? ['- ডোমেইন ও হোস্টিং: ' + g('domainStatus')] : []),
+          '- ব্যবসার বিস্তারিত: ' + g('businessDetails'),
+          ''
+        ];
+
+        if (state.serviceId === 'ecommerce' || state.serviceId === 'landing') {
+          lines.push(
+            '【২. প্রোডাক্ট ও ডিজাইন】',
+            '- ভাষা: ' + g('siteLanguage'),
+            '- প্রোডাক্ট ও ক্যাটাগরি সংখ্যা: ' + g('productCount'),
+            '- প্রোডাক্ট ভেরিয়েশন: ' + ga('productOptions'),
+            '- ডিজাইন ও প্রোডাক্ট বিস্তারিত: ' + g('designDetails'),
+            '',
+            '【৩. পেমেন্ট সিস্টেম (COD ও bKash Bangla QR)】',
+            '- Cash on Delivery (COD): ' + ga('codOptions'),
+            '- COD বিস্তারিত নিয়ম: ' + g('codDetails'),
+            '- bKash Bangla QR ও পেমেন্ট: ' + ga('bkashOptions'),
+            '- bKash QR বিস্তারিত: ' + g('bkashDetails'),
+            '',
+            '【৪. ডেলিভারি ও ফিচার】',
+            '- ঢাকার ভেতরে চার্জ: ' + g('insideDhakaCharge') + ' | বাইরে: ' + g('outsideDhakaCharge'),
+            '- কুরিয়ার API: ' + ga('courierOptions'),
+            '- ফিচারসমূহ: ' + ga('features'),
+            '- ডেলিভারি ও ফিচার বিস্তারিত: ' + g('deliveryDetails'),
+            ''
+          );
+        } else if (state.serviceId === 'mobile_app') {
+          lines.push(
+            '【২. অ্যাপ প্ল্যাটফর্ম ও ডিজাইন】',
+            '- প্ল্যাটফর্ম: ' + ga('appPlatforms'),
+            '- লগইন সিস্টেম: ' + ga('appAuth'),
+            '- অ্যাপের মূল কাজ বিস্তারিত: ' + g('appDetails'),
+            '- রেফারেন্স অ্যাপ: ' + g('referenceApps'),
+            '- পেমেন্ট অপশন: ' + ga('appPayments'),
+            '- UI ও পেমেন্ট বিস্তারিত: ' + g('designDetails'),
+            '- অতিরিক্ত ফিচার: ' + ga('appFeatures'),
+            '- টেকনিক্যাল বিস্তারিত: ' + g('featureDetails'),
+            ''
+          );
+        } else if (state.serviceId === 'webapp') {
+          lines.push(
+            '【২. সফটওয়্যার সিস্টেম ও রোল】',
+            '- ধরন: ' + ga('webappTypes'),
+            '- ইউজার রোল: ' + g('userRoles'),
+            '- সিস্টেম কাজের ধাপ: ' + g('webappDetails'),
+            '- বিলিং ও পেমেন্ট: ' + ga('webappPayments'),
+            '- ডিজাইন ও ড্যাশবোর্ড বিস্তারিত: ' + g('designDetails'),
+            '- রিপোর্ট ও টুলস: ' + ga('webappFeatures'),
+            '- রিপোর্ট ও API বিস্তারিত: ' + g('featureDetails'),
+            ''
+          );
+        } else if (state.serviceId === 'marketing') {
+          lines.push(
+            '【২. মার্কেটিং ও ট্র্যাকিং】',
+            '- প্ল্যাটফর্ম: ' + ga('marketingPlatforms'),
+            '- পেজ/সাইট লিংক: ' + g('currentLinks'),
+            '- ক্যাম্পেইন লক্ষ্য: ' + g('marketingDetails'),
+            '- ট্র্যাকিং সেটআপ: ' + ga('trackingTools'),
+            '- টার্গেট অডিয়েন্স ও অ্যাড বাজেট: ' + g('audienceDetails'),
+            ''
+          );
+        } else {
+          lines.push(
+            '【২. পেজ, ডিজাইন ও ব্র্যান্ডিং】',
+            '- প্রয়োজনীয় পেজ: ' + ga('businessPages'),
+            '- পেজ ও কনটেন্ট বিস্তারিত: ' + g('businessPageDetails'),
+            '- ভাষা: ' + g('siteLanguage'),
+            '- রেফারেন্স ও কালার: ' + g('referenceSites'),
+            '- ডিজাইন বিস্তারিত: ' + g('designDetails'),
+            ''
+          );
+        }
+
+        lines.push(
+          '【৫. বাজেট, সময়সীমা ও অন্যান্য】',
+          '- বাজেট: ' + g('budget') + ' | সময়সীমা: ' + g('deadline'),
+          '- কনটেন্ট/আপলোড: ' + g('assetResponsibility'),
+          '- অতিরিক্ত মন্তব্য: ' + g('extraNotes')
+        );
+
+        return lines.join('\n');
+      }
+
+      function handleNext() {
+        const steps = getStepsForService(state.serviceId);
+        const hasMissing = checkCurrentStepWarning();
+        if (state.currentStep < steps.length - 1) {
+          state.currentStep++;
+          saveState();
+          renderStepUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (hasMissing) {
+            softWarningText.textContent = 'আগের ধাপে কিছু তথ্য খালি রাখা হয়েছে—চাইলে পরে ফিরে এসে পূরণ করতে পারবেন।';
+            softWarningBanner.classList.remove('hidden');
+          }
+        } else {
+          // Final Step -> Generate Cipher Text
+          const prompt = buildFullPrompt();
+          const cipher = encryptPrompt(prompt);
+          document.getElementById('cipherOutput').value = cipher;
+          const cm = document.getElementById('cipherModal');
+          cm.classList.remove('hidden');
+          cm.classList.add('flex');
+        }
+      }
+
+      function handlePrev() {
+        if (state.currentStep > 0) {
+          state.currentStep--;
+          saveState();
+          renderStepUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      // Event Delegation inside Wizard
+      stepContent.addEventListener('click', (e) => {
+        const svcBtn = e.target.closest('[data-service]');
+        if (svcBtn) {
+          state.serviceId = svcBtn.getAttribute('data-service');
+          saveState();
+          renderStepUI();
+        }
+      });
+
+      stepContent.addEventListener('input', (e) => {
+        const el = e.target;
+        const key = el.getAttribute('data-key');
+        if (!key) return;
+        if (el.type !== 'checkbox' && el.type !== 'radio') {
+          state.values[key] = el.value;
+          saveState();
+        }
+      });
+
+      stepContent.addEventListener('change', (e) => {
+        const el = e.target;
+        const key = el.getAttribute('data-key');
+        if (!key) return;
+        if (el.type === 'checkbox') {
+          const checked = Array.from(stepContent.querySelectorAll('input[type="checkbox"][data-key="' + key + '"]:checked')).map(c => c.value);
+          state.values[key] = checked;
+          saveState();
+        } else if (el.type === 'radio') {
+          state.values[key] = el.value;
+          saveState();
+        }
+      });
+
+      stepDots.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-goto]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-goto'), 10);
+        if (!isNaN(idx)) {
+          state.currentStep = idx;
+          saveState();
+          renderStepUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      prevBtnDesktop.addEventListener('click', handlePrev);
+      nextBtnDesktop.addEventListener('click', handleNext);
+      prevBtnMobile.addEventListener('click', handlePrev);
+      nextBtnMobile.addEventListener('click', handleNext);
+
+      // Copy Helper
+      async function copyTextSafe(text, okMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(okMsg);
+            return;
+          }
+          throw new Error('no clipboard');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(okMsg);
+          } catch (e2) {
+            showToast('কপি করা যায়নি, অনুগ্রহ করে টেক্সট সিলেক্ট করে কপি করুন।');
+          }
+          document.body.removeChild(ta);
+        }
+      }
+
+      // Cipher Modal Actions
+      document.getElementById('closeCipherModalBtn').addEventListener('click', () => {
+        const cm = document.getElementById('cipherModal');
+        cm.classList.add('hidden');
+        cm.classList.remove('flex');
+      });
+
+      document.getElementById('copyCipherBtn').addEventListener('click', () => {
+        copyTextSafe(document.getElementById('cipherOutput').value, 'কোড কপি হয়েছে! এখন মেসেজ বা ইমেইলে পাঠান।');
+      });
+
+      document.getElementById('sendWhatsAppBtn').addEventListener('click', () => {
+        const cipher = document.getElementById('cipherOutput').value;
+        const url = 'https://wa.me/' + _WA + '?text=' + encodeURIComponent(cipher);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('sendEmailBtn').addEventListener('click', () => {
+        const cipher = document.getElementById('cipherOutput').value;
+        const brand = state.values.businessName || 'New Client';
+        const sub = encodeURIComponent('Service Requirement Code - ' + brand);
+        const body = encodeURIComponent(cipher);
+        window.location.href = 'mailto:' + encodeURIComponent(_MAIL) + '?subject=' + sub + '&body=' + body;
+      });
+
+      // Hidden Decoder Auth & Panel
+      const authModal = document.getElementById('authModal');
+      const decoderModal = document.getElementById('decoderModal');
+      const authError = document.getElementById('authError');
+
+      document.getElementById('secretTrigger').addEventListener('click', () => {
+        authError.classList.add('hidden');
+        document.getElementById('authEmail').value = '';
+        document.getElementById('authPass').value = '';
+        authModal.classList.remove('hidden');
+        authModal.classList.add('flex');
+      });
+
+      document.getElementById('closeAuthModalBtn').addEventListener('click', () => {
+        authModal.classList.add('hidden');
+        authModal.classList.remove('flex');
+      });
+
+      document.getElementById('authSubmitBtn').addEventListener('click', () => {
+        const em = document.getElementById('authEmail').value.trim().toLowerCase();
+        const pw = document.getElementById('authPass').value;
+        if (_h32(em + '|' + pw) === _AH) {
+          authModal.classList.add('hidden');
+          authModal.classList.remove('flex');
+          document.getElementById('decoderError').classList.add('hidden');
+          decoderModal.classList.remove('hidden');
+          decoderModal.classList.add('flex');
+        } else {
+          authError.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('closeDecoderModalBtn').addEventListener('click', () => {
+        decoderModal.classList.add('hidden');
+        decoderModal.classList.remove('flex');
+      });
+
+      document.getElementById('runDecodeBtn').addEventListener('click', () => {
+        const input = document.getElementById('decoderInput').value;
+        const errEl = document.getElementById('decoderError');
+        const outEl = document.getElementById('decoderOutput');
+        errEl.classList.add('hidden');
+        try {
+          const decoded = decryptPrompt(input);
+          outEl.textContent = decoded;
+          showToast('সফলভাবে ডিকোড করা হয়েছে!');
+        } catch (err) {
+          errEl.textContent = err.message || 'ডিকোড করা যায়নি!';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('clearDecoderBtn').addEventListener('click', () => {
+        document.getElementById('decoderInput').value = '';
+        document.getElementById('decoderOutput').textContent = 'ডিকোড করা প্রম্পট এখানে দেখা যাবে...';
+        document.getElementById('decoderError').classList.add('hidden');
+      });
+
+      document.getElementById('copyDecodedBtn').addEventListener('click', () => {
+        const txt = document.getElementById('decoderOutput').textContent;
+        copyTextSafe(txt, 'ডিকোড করা প্রম্পট কপি হয়েছে!');
+      });
+
+      // Reset Modal
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = { currentStep: 0, serviceId: 'ecommerce', values: {} };
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        renderStepUI();
+        showToast('ফর্মটি রিসেট করা হয়েছে।');
+      });
+
+      loadState();
+      renderStepUI();
+    })();
+  </script>
+</body>
+</html>
